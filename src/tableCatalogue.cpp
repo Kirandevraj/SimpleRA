@@ -59,3 +59,63 @@ TableCatalogue::~TableCatalogue(){
         delete table.second;
     }
 }
+
+void MatrixCatalogue::insertTable(Matrix* table)
+{
+    logger.log("TableCatalogue::~insertTable"); 
+    this->tables[table->tableName] = table;
+}
+void MatrixCatalogue::deleteTable(string tableName)
+{
+    logger.log("MatrixCatalogue::deleteMatrix"); 
+    this->tables[tableName]->unload();
+    delete this->tables[tableName];
+    this->tables.erase(tableName);
+}
+Matrix* MatrixCatalogue::getTable(string tableName)
+{
+    logger.log("MatrixCatalogue::getMatrix"); 
+    Matrix *table = this->tables[tableName];
+    return table;
+}
+bool MatrixCatalogue::isTable(string tableName)
+{
+    logger.log("TableCatalogue::isTable"); 
+    if (this->tables.count(tableName))
+        return true;
+    return false;
+}
+
+bool MatrixCatalogue::isColumnFromTable(string columnName, string tableName)
+{
+    logger.log("TableCatalogue::isColumnFromTable"); 
+    if (this->isTable(tableName))
+    {
+        Matrix* table = this->getTable(tableName);
+        if (table->isColumn(columnName))
+            return true;
+    }
+    return false;
+}
+
+void MatrixCatalogue::print()
+{
+    logger.log("TableCatalogue::print"); 
+    cout << "\nRELATIONS" << endl;
+
+    int rowCount = 0;
+    for (auto rel : this->tables)
+    {
+        cout << rel.first << endl;
+        rowCount++;
+    }
+    printRowCount(rowCount);
+}
+
+MatrixCatalogue::~MatrixCatalogue(){
+    logger.log("TableCatalogue::~TableCatalogue"); 
+    for(auto table: this->tables){
+        table.second->unload();
+        delete table.second;
+    }
+}

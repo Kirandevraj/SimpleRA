@@ -2,17 +2,24 @@
 /**
  * @brief 
  * SYNTAX: LOAD relation_name
+ * SYNTAX: LOAD MATRIX relation_name
  */
 bool syntacticParseLOAD()
 {
     logger.log("syntacticParseLOAD");
-    if (tokenizedQuery.size() != 2)
+    if (tokenizedQuery.size() > 3)
     {
         cout << "SYNTAX ERROR" << endl;
         return false;
     }
+    
+    string checkMatrixLoad = tokenizedQuery[1];
     parsedQuery.queryType = LOAD;
-    parsedQuery.loadRelationName = tokenizedQuery[1];
+
+    if (checkMatrixLoad == "MATRIX")
+        parsedQuery.loadRelationName = tokenizedQuery[2];
+    else
+        parsedQuery.loadRelationName = tokenizedQuery[1];
     return true;
 }
 
@@ -37,11 +44,24 @@ void executeLOAD()
 {
     logger.log("executeLOAD");
 
-    Table *table = new Table(parsedQuery.loadRelationName);
-    if (table->load())
+    if (tokenizedQuery[1] != "MATRIX")
     {
-        tableCatalogue.insertTable(table);
-        cout << "Loaded Table. Column Count: " << table->columnCount << " Row Count: " << table->rowCount << endl;
+        Table *table = new Table(parsedQuery.loadRelationName);
+        if (table->load())
+        {
+            tableCatalogue.insertTable(table);
+            cout << "Loaded Table. Column Count: " << table->columnCount << " Row Count: " << table->rowCount << endl;
+        }
+        return;
     }
-    return;
+    else
+    {
+        Matrix *matrix = new Matrix(parsedQuery.loadRelationName);
+        if (matrix->load())
+        {
+            matrixCatalogue.insertTable(matrix);
+            cout << "Loaded Table. Column Count: "  << matrix->columnCount << "Row Count: "  << matrix->rowCount << endl;
+        }
+        return;
+    }
 }

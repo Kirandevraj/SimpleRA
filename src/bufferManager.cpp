@@ -92,6 +92,13 @@ void BufferManager::writePage(string tableName, int pageIndex, vector<vector<int
     page.writePage();
 }
 
+void BufferManager::writePage(string tableName, int pageIndex, int pageIndex1, vector<vector<int>> rows, int rowCount)
+{
+    logger.log("BufferManager::writePage");
+    Page page(tableName, pageIndex, pageIndex1, rows, rowCount);
+    page.writePage();
+}
+
 /**
  * @brief Deletes file names fileName
  *

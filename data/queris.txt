@@ -1,0 +1,89 @@
+LOAD EMPLOYEE
+
+P1 <- PROJECT Ssn, Dno, Super_ssn FROM EMPLOYEE
+
+P2 <- PROJECT Ssn, Dno FROM EMPLOYEE
+
+RENAME Ssn TO S_Ssn FROM P2
+
+RENAME Dno TO Super_dno FROM P2
+
+C1 <- CROSS P1 P2
+
+S1 <- SELECT Super_ssn == S_Ssn FROM C1
+
+S2 <- SELECT Dno != Super_dno FROM S1
+
+Q1 <- PROJECT Ssn, Dno, Super_ssn, Super_dno FROM S2
+
+LOAD PROJECT
+
+LOAD WORKS_ON
+
+P3 <- PROJECT Ssn, Dno FROM EMPLOYEE
+
+P4 <- PROJECT Essn, Pno FROM WORKS_ON
+
+C2 <- CROSS P3 P4
+
+S3 <- SELECT Ssn == Essn FROM C2
+
+C3 <- CROSS S3 PROJECT
+
+S4 <- SELECT Pno == Pnumber FROM C3
+
+RENAME Dnum TO P_dno FROM S4
+
+P5 <- PROJECT Ssn, Dno, Pno, P_dno FROM S4
+
+Q2 <- SELECT Dno == P_dno FROM P5
+
+Q3 <- SELECT Dno != P_dno FROM P5
+
+P6 <- PROJECT Ssn, Bdate, Super_ssn FROM EMPLOYEE
+
+P7 <- PROJECT Ssn, Bdate FROM EMPLOYEE
+
+RENAME Ssn TO S_ssn FROM P7
+
+RENAME Bdate TO Super_bdate FROM P7
+
+C4 <- CROSS P7 P6
+
+S5 <- SELECT Super_ssn == S_ssn FROM C4
+
+S6 <- SELECT Super_bdate <= Bdate FROM S5
+
+RENAME Ssn TO Essn FROM S6
+
+RENAME Bdate TO E_bdate FROM S6
+
+Q4 <- PROJECT Super_ssn, Super_bdate, Essn, E_bdate FROM S6
+
+P8 <- PROJECT Sex, Dno FROM EMPLOYEE
+
+S7 <- SELECT Sex == 0 FROM P8
+
+S8 <- SELECT Sex == 1 FROM P8
+
+RENAME Sex TO Male FROM S7
+
+RENAME Sex TO Female FROM S8
+
+C5 <- CROSS S7 S8
+
+S9 <- SELECT S7_Dno == S8_Dno FROM C5
+
+P9 <- PROJECT S8_Dno FROM S9
+
+RENAME S8_Dno TO Dno FROM P9
+
+Q5 <- PROJECT Dno FROM P9
+
+
+
+EXPORT Q1
+EXPORT Q2
+EXPORT Q3
+EXPORT Q4
+EXPORT Q5

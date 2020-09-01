@@ -1,5 +1,5 @@
 #include "table.h"
-
+#include "matrix.h"
 /**
  * @brief The TableCatalogue acts like an index of tables existing in the
  * system. Everytime a table is added(removed) to(from) the system, it needs to
@@ -20,4 +20,20 @@ public:
     bool isColumnFromTable(string columnName, string tableName);
     void print();
     ~TableCatalogue();
+};
+
+class MatrixCatalogue
+{
+
+    unordered_map<string, Matrix*> tables;
+
+public:
+    MatrixCatalogue() {}
+    void insertTable(Matrix* table);
+    void deleteTable(string tableName);
+    Matrix* getTable(string tableName);
+    bool isTable(string tableName);
+    bool isColumnFromTable(string columnName, string tableName);
+    void print();
+    ~MatrixCatalogue();
 };
