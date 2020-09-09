@@ -99,6 +99,7 @@ void Page::writePage()
 {
     logger.log("Page::writePage");
     ofstream fout(this->pageName, ios::trunc);
+    logger.log(this->pageName);
     for (int rowCounter = 0; rowCounter < this->rowCount; rowCounter++)
     {
         for (int columnCounter = 0; columnCounter < this->columnCount; columnCounter++)
@@ -106,11 +107,13 @@ void Page::writePage()
             if (columnCounter != 0)
                 fout << " ";
             fout << this->rows[rowCounter][columnCounter];
+            // logger.log("aa: "+to_string(this->rows[rowCounter][columnCounter]));
         }
         fout << endl;
     }
     fout.close();
 }
+
 
 
 

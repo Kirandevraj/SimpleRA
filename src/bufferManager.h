@@ -36,4 +36,6 @@ class BufferManager{
     void deleteFile(string fileName);
     void writePage(string tableName, int pageIndex, vector<vector<int>> rows, int rowCount);
     void writePage(string tableName, int pageIndex, int pageIndex1, vector<vector<int>> rows, int rowCount);
+    void mergePages(string tableName, int rowCount, int columnCount);
+    vector<vector<int>> getMatrix(string tableName, int rowPos, int colPos);
 };

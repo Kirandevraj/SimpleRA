@@ -88,6 +88,7 @@ Page BufferManager::insertIntoPool(string tableName, int pageIndex)
 void BufferManager::writePage(string tableName, int pageIndex, vector<vector<int>> rows, int rowCount)
 {
     logger.log("BufferManager::writePage");
+    logger.log(tableName);
     Page page(tableName, pageIndex, rows, rowCount);
     page.writePage();
 }
@@ -95,10 +96,59 @@ void BufferManager::writePage(string tableName, int pageIndex, vector<vector<int
 void BufferManager::writePage(string tableName, int pageIndex, int pageIndex1, vector<vector<int>> rows, int rowCount)
 {
     logger.log("BufferManager::writePage");
+    logger.log(tableName);
     Page page(tableName, pageIndex, pageIndex1, rows, rowCount);
     page.writePage();
 }
 
+void BufferManager::mergePages(string tableName, int rowCount, int columnCount)
+{
+    logger.log("BufferManager::mergPage");
+
+    int processedColumnCount = ceil(columnCount/5);
+    // int processedRowCount = ceil(rowCount/5);
+    vector<int> row(5, 0);
+    vector<vector<int>> rowsInPage(5, row);
+    int number;
+    int index_page = 0;
+    for (int colPos = 0; colPos < processedColumnCount; colPos++)
+    {
+        logger.log("1");
+        for (int rowPos = 0; rowPos < rowCount; rowPos++)
+        {
+            logger.log(to_string(rowPos) + "_" + to_string(colPos));
+            string pageName = "../data/temp/"+tableName + "_Page" + to_string(rowPos)+ "_" + to_string(colPos);
+            ifstream fin(pageName, ios::in);
+            // this->rowCount = table.rowsPerBlockCount[pageIndex];
+            for (uint rowCounter = 0; rowCounter < 1; rowCounter++)
+            {
+                for (int columnCounter = 0; columnCounter < 5; columnCounter++)
+                {
+                    fin >> number;
+                    row[columnCounter] = number;
+                    // logger.log(to_string(number));
+                }
+            }
+            fin.close();
+            int rows = rowPos % 5;
+            rowsInPage[rows] = row;
+            logger.log("here");
+            // rowsInPage[rows] = pager.getRow(0);
+            int finalRowPos = floor(rowPos / 5);
+            if ((rowPos + 1) % 5 == 0)
+            {
+                string newtableName = tableName + "_Final";
+                Page page(newtableName, finalRowPos, colPos, rowsInPage, 5);
+                page.writePage();
+                logger.log(newtableName);
+                logger.log(to_string(rowsInPage[0][0]));
+                // bufferManager.writePage(newtableName, index_page, rowsInPage, 5);
+                // Page()
+                index_page++;
+            }
+         }
+    }
+}
 /**
  * @brief Deletes file names fileName
  *
@@ -124,4 +174,30 @@ void BufferManager::deleteFile(string tableName, int pageIndex)
     logger.log("BufferManager::deleteFile");
     string fileName = "../data/temp/"+tableName + "_Page" + to_string(pageIndex);
     this->deleteFile(fileName);
+}
+
+vector<vector<int>> BufferManager::getMatrix(string tableName, int rowPos, int colPos)
+{
+    logger.log("BufferManager::getMatrix");
+    vector<int> row(5, 0);
+    vector<vector<int>> rowsInPage(5, row);
+    string pageName = "../data/temp/"+tableName + "_Final_Page" + to_string(rowPos)+ "_" + to_string(colPos);
+    logger.log(pageName);
+    ifstream fin(pageName, ios::in);
+    int number;
+    // this->rowCount = table.rowsPerBlockCount[pageIndex];
+    for (int rowCounter = 0; rowCounter < 5; rowCounter++)
+    {
+        for (int columnCounter = 0; columnCounter < 5; columnCounter++)
+        {
+            fin >> number;
+            row[columnCounter] = number;
+            rowsInPage[rowCounter][columnCounter] = row[columnCounter];
+            logger.log(to_string(number));
+        }
+        
+    }
+    fin.close();
+    return rowsInPage;
+
 }

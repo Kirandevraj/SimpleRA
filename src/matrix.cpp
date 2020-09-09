@@ -38,7 +38,7 @@ Matrix::Matrix(string tableName, vector<string> columns)
     this->columns = columns;
     this->columnCount = columns.size();
     //this->maxRowsPerBlock = (uint)((BLOCK_SIZE * 1000) / (32 * columnCount));
-    this->maxRowsPerBlock = 5;
+    this->maxRowsPerBlock = 1;
     this->maxMatrixCuts = ceil(columnCount/5);
     this->writeRow<string>(columns);
 }
@@ -92,7 +92,7 @@ bool Matrix::extractColumnNames(string firstLine)
     }
     this->columnCount = this->columns.size();
     //this->maxRowsPerBlock = (uint)((BLOCK_SIZE * 1000) / (32 * this->columnCount));
-    this->maxRowsPerBlock = 5;
+    this->maxRowsPerBlock = 1;
     return true;
 }
 
@@ -108,14 +108,11 @@ bool Matrix::blockify()
     logger.log("Table::blockify");
     ifstream fin(this->sourceFileName, ios::in);
     string line, word;
-    // vector<int> row(this->columnCount, 0);
-    // vector<vector<int>> rowsInPage(this->maxRowsPerBlock, row);
     vector<int> row(5, 0);
-    vector<vector<int>> rowsInPage(5, row);
-    vector<vector<vector<int>>> matrixCut(this->maxMatrixCuts, rowsInPage);
+    vector<vector<int>> rowsInPage(1, row);
     int pageCounter = 0;
-    int cutCounter = 0;
-    int cutColumnCounter = 0;
+    int columnpageCounter = 0;
+    int columnmodCounter = 0;
     unordered_set<int> dummy;
     dummy.clear();
     this->distinctValuesInColumns.assign(this->columnCount, dummy);
@@ -123,54 +120,37 @@ bool Matrix::blockify()
     // getline(fin, line);
     while (getline(fin, line))
     {
+
         stringstream s(line);
         for (int columnCounter = 0; columnCounter < this->columnCount; columnCounter++)
         {
-            cutCounter = int(floor(columnCounter/5));
-            cutColumnCounter = int(columnCounter % 5);
-            // cout << typeid(cutCounter).name() << typeid(cutColumnCounter).name() << endl;
+
+            columnmodCounter = columnCounter % 5;
+            if (columnCounter%5 == 0 and columnCounter != 0)
+                columnpageCounter++;
+
+
             if (!getline(s, word, ','))
                 return false;
-
-            // row[columnCounter] = stoi(word);
-            // rowsInPage[pageCounter][columnCounter] = row[columnCounter];
-
-            row[cutColumnCounter] =  stoi(word);
-            rowsInPage[pageCounter][cutColumnCounter] = row[cutColumnCounter];
-
-            cout << "cutcounter: " << cutCounter << "page Counter " << pageCounter << "cutColumnCounter:" << cutColumnCounter<< "content: " << word << endl;
-            cout << rowsInPage[pageCounter][cutColumnCounter];
-            // matrixCut[cutCounter][pageCounter][cutColumnCounter] = rowsInPage[pageCounter][columnCounter];
-            // matrixCut[cutCounter][pageCounter][cutColumnCounter] = rowsInPage[pageCounter][cutColumnCounter];
-        }
-        pageCounter++;
-        this->updateStatistics(row);
-        if (pageCounter == this->maxRowsPerBlock)
-        {
-
-            for (int position = 0; position < this->maxMatrixCuts; position++)
+            row[columnmodCounter] = stoi(word);
+            rowsInPage[pageCounter][columnmodCounter] = row[columnmodCounter];
+            if (columnmodCounter == 4)
             {
-                bufferManager.writePage(this->tableName, this->blockCount, cutCounter, matrixCut[position], pageCounter);
+                bufferManager.writePage(this->tableName, this->blockCount, columnpageCounter, rowsInPage, 1);
+                pageCounter = 0;
+                // this->columnsPerBlockCount.emplace_back(columnmodCounter)
             }
-            this->blockCount++;
-            this->rowsPerBlockCount.emplace_back(pageCounter);
-            pageCounter = 0;
         }
-    }
-    if (pageCounter)
-    {
-        for (int position = 0; position < this->maxMatrixCuts; position++)
-        {
-            bufferManager.writePage(this->tableName, this->blockCount, cutCounter, matrixCut[position], pageCounter);
-        }
+        columnpageCounter = 0;
         this->blockCount++;
-        this->rowsPerBlockCount.emplace_back(pageCounter);
-        pageCounter = 0;
     }
 
-    if (this->rowCount == 0)
-        return false;
-    this->distinctValuesInColumns.clear();
+    this->scopeCount = columnpageCounter;
+    bufferManager.mergePages(this->tableName, this->blockCount, this->columnCount);
+    logger.log("returning");
+    // if (this->rowCount == 0)
+    //     return false;
+    // this->distinctValuesInColumns.clear();
     return true;
 }
 
@@ -287,26 +267,26 @@ void Matrix::getNextPage(Cursor *cursor)
  * folder.
  *
  */
-void Matrix::makePermanent()
-{
-    logger.log("Table::makePermanent");
-    if(!this->isPermanent())
-        bufferManager.deleteFile(this->sourceFileName);
-    string newSourceFile = "../data/" + this->tableName + ".csv";
-    ofstream fout(newSourceFile, ios::out);
+// void Matrix::makePermanent()
+// {
+//     logger.log("Table::makePermanent");
+//     if(!this->isPermanent())
+//         bufferManager.deleteFile(this->sourceFileName);
+//     string newSourceFile = "../data/" + this->tableName + ".csv";
+//     ofstream fout(newSourceFile, ios::out);
 
-    //print headings
-    this->writeRow(this->columns, fout);
+//     //print headings
+//     this->writeRow(this->columns, fout);
 
-    Cursor cursor(this->tableName, 0);
-    vector<int> row;
-    for (int rowCounter = 0; rowCounter < this->rowCount; rowCounter++)
-    {
-        row = cursor.getNext();
-        this->writeRow(row, fout);
-    }
-    fout.close();
-}
+//     Cursor cursor(this->tableName, 0);
+//     vector<int> row;
+//     for (int rowCounter = 0; rowCounter < this->rowCount; rowCounter++)
+//     {
+//         row = cursor.getNext();
+//         this->writeRow(row, fout);
+//     }
+//     fout.close();
+// }
 
 /**
  * @brief Function to check if table is already exported
@@ -360,4 +340,82 @@ int Matrix::getColumnIndex(string columnName)
         if (this->columns[columnCounter] == columnName)
             return columnCounter;
     }
+}
+
+bool Matrix::transpose()
+{
+    logger.log("TRANSPOSE");
+    vector<int> row(5,0);
+    vector<vector<int>> rowsInPage(5, row);
+    vector<int> rowT(5,0);
+    vector<vector<int>> transposed(5, rowT);
+    this->scopeCount = 2;
+    string tableName = this->tableName + "_transposed" + "_Final";
+    for(int i=0; i < this->scopeCount; i++){
+        for (int j=0; j < this->scopeCount; j++){
+            rowsInPage = bufferManager.getMatrix(this->tableName, i, j);
+            logger.log("trans: " + to_string(i) + " : " + to_string(j) );
+            for (int itemi = 0; itemi < 5; itemi++){
+                for (int itemj = 0; itemj < 5; itemj++){
+                    rowT[itemj] = rowsInPage[itemj][itemi];
+                    logger.log(to_string(rowsInPage[itemj][itemi]));
+                }
+                transposed[itemi] = rowT;
+            }
+            bufferManager.writePage(tableName, j, i, transposed, 5);
+        }
+    }
+    
+    return true;
+}
+
+void Matrix::makePermanent()
+{
+    logger.log("Making Permanent");
+    logger.log("Table::makePermanent");
+    if(!this->isPermanent())
+        bufferManager.deleteFile(this->sourceFileName);
+    string newSourceFile = "../data/" + this->tableName + ".csv";
+
+    int rowCount = this->scopeCount * 5;
+    int columnCount = this->scopeCount * 5;
+    vector<int> row(5,0);
+    vector<vector<int>> rowsInPage(5, row);
+    vector<int> fullrow(columnCount,0);
+    vector<vector<int>> permanent(rowCount, fullrow);
+    vector<int> exporting(columnCount,0);
+    tableName = this->tableName + "_transposed";
+    for(int i=0; i < this->scopeCount; i++){
+        for (int j=0; j < this->scopeCount; j++){
+            rowsInPage = bufferManager.getMatrix(this->tableName, i, j);
+            logger.log("loading: " + to_string(i) + " : " + to_string(j));
+
+            for (int itemi = 0; itemi < 5; itemi++){
+                for (int itemj = 0; itemj < 5; itemj++){
+                    // rowT[itemj] = rowsInPage[itemj][itemi];
+                    // logger.log(to_string(rowsInPage[itemj][itemi]));
+                    int x_pos = (i*5) + itemi;
+                    int y_pos = (j*5) + itemj;
+                    fullrow[y_pos] = rowsInPage[itemi][itemj];
+                    logger.log(to_string(rowsInPage[itemi][itemj]));
+                    permanent[x_pos][y_pos] = fullrow[y_pos];
+                }
+            }
+        }
+    }
+
+    logger.log("Table::printRow");
+    ofstream fout(newSourceFile, ios::out);
+    for(int i=0; i < rowCount; i++){
+        exporting = permanent[i];
+        for (int columnCounter = 0; columnCounter < exporting.size(); columnCounter++)
+        {
+            if (columnCounter != 0)
+                fout << ", ";
+            fout << exporting[columnCounter];
+        }
+        fout << endl;
+    }
+    fout.close();
+    return;
 }

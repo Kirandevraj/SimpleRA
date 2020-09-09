@@ -60,7 +60,7 @@ void executeLOAD()
         if (matrix->load())
         {
             matrixCatalogue.insertTable(matrix);
-            cout << "Loaded Table. Column Count: "  << matrix->columnCount << "Row Count: "  << matrix->rowCount << endl;
+            cout << "Loaded Matrix."  << endl;
         }
         return;
     }

@@ -21,10 +21,12 @@ public:
     uint blockCount = 0;
     uint maxRowsPerBlock = 0;
     vector<uint> rowsPerBlockCount;
+    vector<uint> columnsPerBlockCount;
     bool indexed = false;
     string indexedColumn = "";
     IndexingStrategy indexingStrategy = NOTHING;
     long long int maxMatrixCuts = 0;
+    int scopeCount = 0;
     
     bool extractColumnNames(string firstLine);
     bool blockify();
@@ -42,6 +44,7 @@ public:
     Cursor getCursor();
     int getColumnIndex(string columnName);
     void unload();
+    bool transpose();
 
     /**
  * @brief Static function that takes a vector of valued and prints them out in a

@@ -28,5 +28,5 @@ class Page{
     Page(string tableName, int pageIndex, int pageIndex1, vector<vector<int>> rows, int rowCount);
     vector<int> getRow(int rowIndex);
     void writePage();
-    void writePageMatrix();
+    void mergePages(string tableName, int rowCount, int columnCount);
 };

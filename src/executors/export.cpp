@@ -24,6 +24,8 @@ bool semanticParseEXPORT()
     //Table should exist
     if (tableCatalogue.isTable(parsedQuery.exportRelationName))
         return true;
+    else if(matrixCatalogue.isTable(parsedQuery.exportRelationName))
+        return true;
     cout << "SEMANTIC ERROR: No such relation exists" << endl;
     return false;
 }
@@ -31,7 +33,13 @@ bool semanticParseEXPORT()
 void executeEXPORT()
 {
     logger.log("executeEXPORT");
-    Table* table = tableCatalogue.getTable(parsedQuery.exportRelationName);
-    table->makePermanent();
+    if (tableCatalogue.isTable(parsedQuery.exportRelationName)){
+        Table* table = tableCatalogue.getTable(parsedQuery.exportRelationName);
+        table->makePermanent();
+    }
+    else if(matrixCatalogue.isTable(parsedQuery.exportRelationName)){
+        Matrix* table = matrixCatalogue.getTable(parsedQuery.exportRelationName);
+        table->makePermanent();
+    }
     return;
 }

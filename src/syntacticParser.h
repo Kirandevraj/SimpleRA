@@ -18,7 +18,8 @@ enum QueryType
     SELECTION,
     SORT,
     SOURCE,
-    UNDETERMINED
+    UNDETERMINED,
+    TRANSPOSE
 };
 
 enum BinaryOperator
@@ -101,6 +102,8 @@ public:
 
     string sourceFileName = "";
 
+    string transposeRelationName = "";
+
     ParsedQuery();
     void clear();
 };
@@ -120,6 +123,7 @@ bool syntacticParseRENAME();
 bool syntacticParseSELECTION();
 bool syntacticParseSORT();
 bool syntacticParseSOURCE();
+bool syntacticParseTRANSPOSE();
 
 bool isFileExists(string tableName);
 bool isQueryFile(string fileName);
