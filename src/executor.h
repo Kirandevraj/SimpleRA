@@ -17,6 +17,10 @@ void executeSELECTION();
 void executeSORT();
 void executeSOURCE();
 void executeTRANSPOSE();
+void executeINSERT();
+void executeBULKINSERT();
+void executeGROUP();
+void executeALTER();
 
 bool evaluateBinOp(int value1, int value2, BinaryOperator binaryOperator);
 void printRowCount(int rowCount);

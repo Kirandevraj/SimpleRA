@@ -18,6 +18,10 @@ bool semanticParse(){
         case SORT: return semanticParseSORT();
         case SOURCE: return semanticParseSOURCE();
         case TRANSPOSE: return semanticParseTRANSPOSE();
+        case INSERT: return semanticParseINSERT();
+        case GROUP: return semanticParseGROUP();
+        case ALTER: return semanticParseALTER();
+        case BULKINSERT: return semanticParseBULKINSERT();
         default: cout<<"SEMANTIC ERROR"<<endl;
     }
 

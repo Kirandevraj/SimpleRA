@@ -335,3 +335,19 @@ int Table::getColumnIndex(string columnName)
             return columnCounter;
     }
 }
+
+bool Table::insertRows(Table *table){
+
+    
+    Cursor cursorinsertinto(this->tableName, 0);
+    Cursor cursorinsertfrom(table->tableName, 0);
+    vector<int> row;
+    cout << "here1";
+    for (int rowCounter = 0; rowCounter < table->rowCount; rowCounter++)
+    {
+        row = cursorinsertfrom.getNext();
+        this->writeRow(row, cout);
+    }
+    printRowCount(this->rowCount);
+
+}

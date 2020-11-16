@@ -19,7 +19,11 @@ enum QueryType
     SORT,
     SOURCE,
     UNDETERMINED,
-    TRANSPOSE
+    TRANSPOSE,
+    INSERT,
+    BULKINSERT,
+    GROUP,
+    ALTER
 };
 
 enum BinaryOperator
@@ -105,6 +109,12 @@ public:
     string transposeRelationName = "";
     int varconstraint = 0;
 
+    string insertRelationName = "";
+    string insertValues = "";
+
+    string bulkinsertRelationName ="";
+    string insertintoRelationName ="";
+
     ParsedQuery();
     void clear();
 };
@@ -125,6 +135,10 @@ bool syntacticParseSELECTION();
 bool syntacticParseSORT();
 bool syntacticParseSOURCE();
 bool syntacticParseTRANSPOSE();
+bool syntacticParseINSERT();
+bool syntacticParseBULKINSERT();
+bool syntacticParseGROUP();
+bool syntacticParseALTER();
 
 bool isFileExists(string tableName);
 bool isQueryFile(string fileName);

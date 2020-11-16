@@ -18,6 +18,11 @@ void executeCommand(){
         case SORT: executeSORT(); break;
         case SOURCE: executeSOURCE(); break;
         case TRANSPOSE: executeTRANSPOSE(); break;
+        case INSERT: executeINSERT(); break;
+        case BULKINSERT: executeBULKINSERT(); break;
+        case GROUP: executeGROUP(); break;
+        case ALTER: executeALTER(); break;
+        
         default: cout<<"PARSING ERROR"<<endl;
     }
 

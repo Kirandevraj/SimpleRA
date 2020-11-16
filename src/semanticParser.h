@@ -17,3 +17,7 @@ bool semanticParseSELECTION();
 bool semanticParseSORT();
 bool semanticParseSOURCE();
 bool semanticParseTRANSPOSE();
+bool semanticParseINSERT();
+bool semanticParseBULKINSERT();
+bool semanticParseGROUP();
+bool semanticParseALTER();
