@@ -1,5 +1,6 @@
 #include "table.h"
 #include "matrix.h"
+#include "hash.h"
 /**
  * @brief The TableCatalogue acts like an index of tables existing in the
  * system. Everytime a table is added(removed) to(from) the system, it needs to

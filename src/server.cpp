@@ -13,6 +13,9 @@ TableCatalogue tableCatalogue;
 MatrixCatalogue matrixCatalogue;
 BufferManager bufferManager;
 
+HashMapTable hashmaptable;
+DelNode *DelNode::en = NULL;
+
 void doCommand()
 {
     logger.log("doCommand");

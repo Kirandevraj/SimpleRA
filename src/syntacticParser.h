@@ -103,6 +103,7 @@ public:
     string sourceFileName = "";
 
     string transposeRelationName = "";
+    int varconstraint = 0;
 
     ParsedQuery();
     void clear();

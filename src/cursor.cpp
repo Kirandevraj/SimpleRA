@@ -43,3 +43,22 @@ void Cursor::nextPage(int pageIndex)
     this->pageIndex = pageIndex;
     this->pagePointer = 0;
 }
+
+vector<int> Cursor::getRowNumber(int RowNumber)
+{
+    // logger.log("Cursor::geNext");
+
+    vector<int> result;
+    for (int i = 1; i < RowNumber; i++ ){
+        result = this->getNext();
+        if(result.empty()){
+            tableCatalogue.getTable(this->tableName)->getNextPage(this);
+            if(!this->pagePointer){
+                result = this->page.getRow(this->pagePointer);
+                this->pagePointer++;
+            }
+        }
+    }
+    return result;
+
+}

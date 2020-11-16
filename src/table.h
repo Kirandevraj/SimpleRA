@@ -33,6 +33,7 @@ public:
     bool indexed = false;
     string indexedColumn = "";
     IndexingStrategy indexingStrategy = NOTHING;
+    string index_impl = "";
     
     bool extractColumnNames(string firstLine);
     bool blockify();
