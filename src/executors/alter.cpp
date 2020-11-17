@@ -8,7 +8,7 @@ bool syntacticParseALTER()
 {
     logger.log("syntacticParseALTER");
     // cout << tokenizedQuery.size();
-    if (tokenizedQuery.size() != 4 )
+    if (tokenizedQuery.size() != 6 || tokenizedQuery[1] != "TABLE" || tokenizedQuery[4] != "COLUMN" )
     {
         cout << "SYNTAX ERROR!" << endl;
         return false;
@@ -17,8 +17,14 @@ bool syntacticParseALTER()
 
     // cout << tokenizedQuery[2] << endl;
 
-    parsedQuery.bulkinsertRelationName = tokenizedQuery[1];
-    parsedQuery.insertintoRelationName = tokenizedQuery[3];
+    parsedQuery.alterRelationName = tokenizedQuery[2];
+    parsedQuery.altertask = tokenizedQuery[3];
+    parsedQuery.alterColumn = tokenizedQuery[5];
+
+    cout << parsedQuery.alterRelationName << endl;
+    cout << parsedQuery.altertask << endl;
+    cout << parsedQuery.alterColumn << endl;
+    
     // values_len tokenizedQuery.size() - 4;
 
     return true;
@@ -27,7 +33,7 @@ bool syntacticParseALTER()
 bool semanticParseALTER()
 {
     logger.log("semanticParseINSERT");
-    if (!tableCatalogue.isTable(parsedQuery.insertintoRelationName))
+    if (!tableCatalogue.isTable(parsedQuery.alterRelationName))
     {
         cout << "Relation does not exists!" << endl;
         return false;
@@ -37,16 +43,120 @@ bool semanticParseALTER()
 
 void executeALTER()
 {
-    // logger.log("executeINSERT");
-    // Table *table1 = new Table(parsedQuery.bulkinsertRelationName);
-    // Table* table2 = tableCatalogue.getTable(parsedQuery.insertintoRelationName);
-    // // for (int i = 3; i < tokenizedQuery.size(); i++){
-    // //     cout << tokenizedQuery[i] << endl;
-    // //     //to implement insert
-    // // }
-    // if(table1->load()){
-    //     table2.insertRows(table1)
-    // }
+    logger.log("executeALTER");
+    Table* table = tableCatalogue.getTable(parsedQuery.alterRelationName);
+    vector<int> row;
+    vector<vector<int>> rows;
 
-    return;
-}
+    if(parsedQuery.altertask == "INSERT"){
+
+        // table->columns[table->columnCount] = parsedQuery.alterColumn;
+        // table->columnCount++;
+
+        vector<int> row(table->columnCount+1, 0);
+        vector<vector<int>> rowsInPage(table->maxRowsPerBlock, row);
+
+        cout << "columnCount" << table->columnCount << endl;
+        for (int i =0; i < table->columnCount; i++){
+            cout << "columns:" << table->columns[i] << endl;
+        }
+        cout << "blockCount" << table->blockCount << endl;
+        cout << "rowsperblock" << table->maxRowsPerBlock << endl;
+        int pageCounter = 0;
+        int newblockcounter = 0;
+        int flag = 1;
+
+        Cursor cursor(table->tableName, 0);
+        vector<int> oldrow;
+        vector<int> newrow;
+
+        for (int rowCounter = 0; rowCounter < table->rowCount; rowCounter++)
+        {
+            cout << "rowCounter:" << rowCounter << endl;
+            oldrow = cursor.getNext();
+            // oldrow[table->columnCount] = 0;
+            for(int k=0; k < table->columnCount; k++){
+                row[k] = oldrow[k];
+            }
+            row[table->columnCount] == 0;
+            // cout << "here" << endl;
+            rowsInPage[pageCounter] = row;
+            pageCounter++;
+            // cout << "here" << endl;
+            if (pageCounter == table->maxRowsPerBlock)
+            {
+                cout << "buffering" << endl;
+                table->columnCount++;
+                bufferManager.writePage(table->tableName, newblockcounter, rowsInPage, pageCounter);
+                table->columnCount--;
+                // cout << "here" << endl;
+                table->rowsPerBlockCount.emplace_back(pageCounter);
+                pageCounter = 0;
+                newblockcounter++;
+            }
+        }
+        if (pageCounter)
+        {
+            cout << "end buff" << endl;
+            table->columnCount++;
+            bufferManager.writePage(table->tableName, newblockcounter, rowsInPage, pageCounter);
+            table->rowsPerBlockCount.emplace_back(pageCounter);
+            pageCounter = 0;
+        }   
+        }
+    }
+    // string bulkfilename = "";
+    // bulkfilename = "../data/" + parsedQuery.bulkinsertRelationName + ".csv";
+    // ifstream fin(bulkfilename, ios::in);
+    // Table* table = tableCatalogue.getTable(parsedQuery.insertintoRelationName);
+    // string line, word;
+    // vector<int> row(table->columnCount, 0);
+    // vector<vector<int>> rowsInPage(table->maxRowsPerBlock, row);
+    // int pageCounter = 0;
+    // unordered_set<int> dummy;
+    // dummy.clear();
+    // table->distinctValuesInColumns.assign(table->columnCount, dummy);
+    // table->distinctValuesPerColumnCount.assign(table->columnCount, 0);
+    // getline(fin, line);
+
+    // cout << table->rowCount << endl;
+    // cout << table->blockCount << endl;
+    // table->blockCount++;
+
+    // while (getline(fin, line))
+    // {
+    //     cout << line << endl;
+    //     stringstream s(line);
+    //     for (int columnCounter = 0; columnCounter < table->columnCount; columnCounter++)
+    //     {
+    //         if (!getline(s, word, ',')){
+    //             cout << "Error in bulk file" << endl;
+    //             return;
+    //         }
+    //         row[columnCounter] = stoi(word);
+    //         // cout << stoi(word) << endl;
+    //         rowsInPage[pageCounter][columnCounter] = row[columnCounter];
+    //     }
+    //     cout << "checking" << endl;
+    //     pageCounter++;
+    //     table->updateStatistics(row);
+    //     if (pageCounter == table->maxRowsPerBlock)
+    //     {
+    //         cout << "buffering" << endl;
+    //         bufferManager.writePage(table->tableName, table->blockCount, rowsInPage, pageCounter);
+    //         table->blockCount++;
+    //         table->rowsPerBlockCount.emplace_back(pageCounter);
+    //         pageCounter = 0;
+    //     }
+    // }
+    // if (pageCounter)
+    // {
+    //     bufferManager.writePage(table->tableName, table->blockCount, rowsInPage, pageCounter);
+    //     table->blockCount++;
+    //     table->rowsPerBlockCount.emplace_back(pageCounter);
+    //     pageCounter = 0;
+    // }
+    // // this->distinctValuesInColumns.clear();
+    // cout << "Row Count" << table->rowCount << endl;
+
+    // return;

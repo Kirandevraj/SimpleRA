@@ -115,6 +115,10 @@ public:
     string bulkinsertRelationName ="";
     string insertintoRelationName ="";
 
+    string alterRelationName = "";
+    string altertask = "";
+    string alterColumn = "";
+    
     ParsedQuery();
     void clear();
 };
