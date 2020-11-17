@@ -8,7 +8,7 @@ bool syntacticParseBULKINSERT()
 {
     logger.log("syntacticParseINSERT");
     // cout << tokenizedQuery.size();
-    cout << tokenizedQuery.size() << endl;
+    // cout << tokenizedQuery.size() << endl;
     if (tokenizedQuery.size() != 4 )
     {
         cout << "SYNTAX ERROR!" << endl;
@@ -38,19 +38,61 @@ bool semanticParseBULKINSERT()
 
 void executeBULKINSERT()
 {
-    logger.log("executeINSERT");
-    Table *table1 = new Table(parsedQuery.bulkinsertRelationName);
-    // Table* table2 = tableCatalogue.getTable(parsedQuery.insertintoRelationName);
-    // for (int i = 3; i < tokenizedQuery.size(); i++){
-    //     cout << tokenizedQuery[i] << endl;
-    //     //to implement insert
-    // }
-    if(table1->load()){
-        cout << "here" ;
-        // table2->insertRows(table1);
-    }
+    logger.log("executeBULKINSERT");
+    string bulkfilename = "";
+    bulkfilename = "../data/" + parsedQuery.bulkinsertRelationName + ".csv";
+    ifstream fin(bulkfilename, ios::in);
+    Table* table = tableCatalogue.getTable(parsedQuery.insertintoRelationName);
+    string line, word;
+    vector<int> row(table->columnCount, 0);
+    vector<vector<int>> rowsInPage(table->maxRowsPerBlock, row);
+    int pageCounter = 0;
+    unordered_set<int> dummy;
+    dummy.clear();
+    table->distinctValuesInColumns.assign(table->columnCount, dummy);
+    table->distinctValuesPerColumnCount.assign(table->columnCount, 0);
+    getline(fin, line);
 
-    table1->insertRows(parsedQuery.insertintoRelationName);
+    cout << table->rowCount << endl;
+    cout << table->blockCount << endl;
+    table->blockCount++;
+
+    while (getline(fin, line))
+    {
+        cout << line << endl;
+        stringstream s(line);
+        for (int columnCounter = 0; columnCounter < table->columnCount; columnCounter++)
+        {
+            if (!getline(s, word, ',')){
+                cout << "Error in bulk file" << endl;
+                return;
+            }
+            row[columnCounter] = stoi(word);
+            // cout << stoi(word) << endl;
+            rowsInPage[pageCounter][columnCounter] = row[columnCounter];
+        }
+        cout << "checking" << endl;
+        pageCounter++;
+        table->updateStatistics(row);
+        if (pageCounter == table->maxRowsPerBlock)
+        {
+            cout << "buffering" << endl;
+            bufferManager.writePage(table->tableName, table->blockCount, rowsInPage, pageCounter);
+            table->blockCount++;
+            table->rowsPerBlockCount.emplace_back(pageCounter);
+            pageCounter = 0;
+        }
+    }
+    if (pageCounter)
+    {
+        bufferManager.writePage(table->tableName, table->blockCount, rowsInPage, pageCounter);
+        table->blockCount++;
+        table->rowsPerBlockCount.emplace_back(pageCounter);
+        pageCounter = 0;
+    }
+    // this->distinctValuesInColumns.clear();
+    cout << "Row Count" << table->rowCount << endl;
 
     return;
+
 }
