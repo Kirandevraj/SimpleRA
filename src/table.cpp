@@ -336,14 +336,14 @@ int Table::getColumnIndex(string columnName)
     }
 }
 
-bool Table::insertRows(Table *table){
+bool Table::insertRows(string tableN){
 
-    
+    Table* table1 = tableCatalogue.getTable(tableN);
     Cursor cursorinsertinto(this->tableName, 0);
-    Cursor cursorinsertfrom(table->tableName, 0);
+    Cursor cursorinsertfrom(table1->tableName, 0);
     vector<int> row;
     cout << "here1";
-    for (int rowCounter = 0; rowCounter < table->rowCount; rowCounter++)
+    for (int rowCounter = 0; rowCounter < this->rowCount; rowCounter++)
     {
         row = cursorinsertfrom.getNext();
         this->writeRow(row, cout);

@@ -50,5 +50,7 @@ void executeBULKINSERT()
         // table2->insertRows(table1);
     }
 
+    table1->insertRows(parsedQuery.insertintoRelationName);
+
     return;
 }
