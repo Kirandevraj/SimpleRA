@@ -77,7 +77,7 @@ void executeBULKINSERT()
         if (pageCounter == table->maxRowsPerBlock)
         {
             cout << "buffering" << endl;
-            bufferManager.writePage(table->tableName, table->blockCount, rowsInPage, pageCounter);
+            bufferManager.writePage(table->tableName, table->blockCount-1, rowsInPage, pageCounter);
             table->blockCount++;
             table->rowsPerBlockCount.emplace_back(pageCounter);
             pageCounter = 0;
@@ -85,7 +85,7 @@ void executeBULKINSERT()
     }
     if (pageCounter)
     {
-        bufferManager.writePage(table->tableName, table->blockCount, rowsInPage, pageCounter);
+        bufferManager.writePage(table->tableName, table->blockCount-1, rowsInPage, pageCounter);
         table->blockCount++;
         table->rowsPerBlockCount.emplace_back(pageCounter);
         pageCounter = 0;

@@ -74,13 +74,14 @@ void executeALTER()
         {
             cout << "rowCounter:" << rowCounter << endl;
             oldrow = cursor.getNext();
+            oldrow.emplace_back(0);
             // oldrow[table->columnCount] = 0;
-            for(int k=0; k < table->columnCount; k++){
-                row[k] = oldrow[k];
-            }
-            row[table->columnCount] == 0;
+            // for(int k=0; k < table->columnCount; k++){
+            //     row[k] = oldrow[k];
+            // }
+            // row[table->columnCount] == 0;
             // cout << "here" << endl;
-            rowsInPage[pageCounter] = row;
+            rowsInPage[pageCounter] = oldrow;
             pageCounter++;
             // cout << "here" << endl;
             if (pageCounter == table->maxRowsPerBlock)
@@ -100,9 +101,15 @@ void executeALTER()
             cout << "end buff" << endl;
             table->columnCount++;
             bufferManager.writePage(table->tableName, newblockcounter, rowsInPage, pageCounter);
+            table->columnCount--;
             table->rowsPerBlockCount.emplace_back(pageCounter);
             pageCounter = 0;
-        }   
+        } 
+
+        table->columns.emplace_back(parsedQuery.alterColumn);
+        table->columnCount = table->columns.size();
+        cout << table->columnCount;
+        table->print();
         }
     }
     // string bulkfilename = "";
