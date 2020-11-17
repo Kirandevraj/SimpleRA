@@ -64,7 +64,6 @@ void executeALTER()
         cout << "rowsperblock" << table->maxRowsPerBlock << endl;
         int pageCounter = 0;
         int newblockcounter = 0;
-        int flag = 1;
 
         Cursor cursor(table->tableName, 0);
         vector<int> oldrow;
@@ -114,6 +113,88 @@ void executeALTER()
 
         table->columns.emplace_back(parsedQuery.alterColumn);
         table->columnCount++;
+        cout << "columns:" << table->columnCount << endl;
+        table->print();
+        }
+    else if(parsedQuery.altertask == "DELETE"){
+
+        int columnInd;
+        columnInd = table->getColumnIndex(parsedQuery.alterColumn);
+        vector<int> row(table->columnCount-1, 0);
+        vector<vector<int>> rowsInPage(table->maxRowsPerBlock, row);
+
+        cout << "columnCount" << table->columnCount << endl;
+        for (int i =0; i < table->columnCount; i++){
+            cout << "columns:" << table->columns[i] << endl;
+        }
+        cout << "blockCount" << table->blockCount << endl;
+        cout << "rowsperblock" << table->maxRowsPerBlock << endl;
+        int pageCounter = 0;
+        int newblockcounter = 0;
+
+        Cursor cursor(table->tableName, 0);
+        vector<int> oldrow;
+        vector<int> newrow;
+
+        // unordered_set<int> dummy;
+        // dummy.clear();
+        // table->distinctValuesInColumns.assign(table->columnCount+1, dummy);
+        // table->distinctValuesPerColumnCount.assign(table->columnCount+1, 0);
+
+        cout << "Index under removal: " << columnInd << endl;
+        int flag;
+
+        for (int rowCounter = 0; rowCounter < table->rowCount; rowCounter++)
+        {
+            cout << "deleting" << endl;
+            // cout << "rowCounter:" << rowCounter << endl;
+            oldrow = cursor.getNext();
+
+            cout << "cursor" << endl;
+            // oldrow.emplace_back(0);
+            flag = 0;
+            for(int k=0; k < table->columnCount; k++){
+                if (k == columnInd)
+                {
+                    flag = 1;
+                }
+                else
+                {
+                    row[k-flag] = oldrow[k];
+                    cout << k << " : " << flag << " ; " << row[k-flag];
+                }
+                cout << oldrow[k] << endl;
+            }
+            // row[table->columnCount] == 0;
+            cout << "here" << endl;
+            rowsInPage[pageCounter] = row;
+            pageCounter++;
+            // cout << "here" << endl;
+            if (pageCounter == table->maxRowsPerBlock)
+            {
+                cout << "buffering" << endl;
+                table->columnCount--;
+                bufferManager.writePage(table->tableName, newblockcounter, rowsInPage, pageCounter);
+                table->columnCount++;
+                // cout << "here" << endl;
+                table->rowsPerBlockCount.emplace_back(pageCounter);
+                pageCounter = 0;
+                newblockcounter++;
+            }
+            // table->updateStatistics(oldrow);
+        }
+        if (pageCounter)
+        {
+            cout << "end buff" << endl;
+            table->columnCount--;
+            bufferManager.writePage(table->tableName, newblockcounter, rowsInPage, pageCounter);
+            table->columnCount++;
+            table->rowsPerBlockCount.emplace_back(pageCounter);
+            pageCounter = 0;
+        } 
+
+        table->columns.erase(table->columns.begin() + columnInd);
+        table->columnCount--;
         cout << "columns:" << table->columnCount << endl;
         table->print();
         }
