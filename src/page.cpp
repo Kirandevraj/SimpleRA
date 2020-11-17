@@ -34,6 +34,7 @@ Page::Page(string tableName, int pageIndex)
     this->pageName = "../data/temp/" + this->tableName + "_Page" + to_string(pageIndex);
     Table table = *tableCatalogue.getTable(tableName);
     this->columnCount = table.columnCount;
+    // cout << "colcount:  " << this->columnCount << endl;
     uint maxRowCount = table.maxRowsPerBlock;
     vector<int> row(columnCount, 0);
     this->rows.assign(maxRowCount, row);
@@ -41,11 +42,13 @@ Page::Page(string tableName, int pageIndex)
     ifstream fin(pageName, ios::in);
     this->rowCount = table.rowsPerBlockCount[pageIndex];
     int number;
+    // cout <<"Before: " << columnCount << endl;
     for (uint rowCounter = 0; rowCounter < this->rowCount; rowCounter++)
     {
         for (int columnCounter = 0; columnCounter < columnCount; columnCounter++)
         {
             fin >> number;
+            // cout << "Inside Page: " << rowCounter << columnCounter << number << endl;
             this->rows[rowCounter][columnCounter] = number;
         }
     }

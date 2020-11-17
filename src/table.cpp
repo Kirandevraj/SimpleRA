@@ -226,6 +226,7 @@ void Table::print()
     this->writeRow(this->columns, cout);
 
     Cursor cursor(this->tableName, 0);
+    // cout << "INSIDE PRINT" << this->columnCount << endl;
     vector<int> row;
     for (int rowCounter = 0; rowCounter < count; rowCounter++)
     {

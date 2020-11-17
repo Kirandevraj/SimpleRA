@@ -70,9 +70,14 @@ void executeALTER()
         vector<int> oldrow;
         vector<int> newrow;
 
+        unordered_set<int> dummy;
+        dummy.clear();
+        table->distinctValuesInColumns.assign(table->columnCount+1, dummy);
+        table->distinctValuesPerColumnCount.assign(table->columnCount+1, 0);
+
         for (int rowCounter = 0; rowCounter < table->rowCount; rowCounter++)
         {
-            cout << "rowCounter:" << rowCounter << endl;
+            // cout << "rowCounter:" << rowCounter << endl;
             oldrow = cursor.getNext();
             oldrow.emplace_back(0);
             // oldrow[table->columnCount] = 0;
@@ -95,6 +100,7 @@ void executeALTER()
                 pageCounter = 0;
                 newblockcounter++;
             }
+            // table->updateStatistics(oldrow);
         }
         if (pageCounter)
         {
@@ -107,8 +113,8 @@ void executeALTER()
         } 
 
         table->columns.emplace_back(parsedQuery.alterColumn);
-        table->columnCount = table->columns.size();
-        cout << table->columnCount;
+        table->columnCount++;
+        cout << "columns:" << table->columnCount << endl;
         table->print();
         }
     }

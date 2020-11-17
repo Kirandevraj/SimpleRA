@@ -73,7 +73,7 @@ void executeBULKINSERT()
         }
         cout << "checking" << endl;
         pageCounter++;
-        table->updateStatistics(row);
+        // table->updateStatistics(row);
         if (pageCounter == table->maxRowsPerBlock)
         {
             cout << "buffering" << endl;
