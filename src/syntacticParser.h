@@ -118,6 +118,12 @@ public:
     string alterRelationName = "";
     string altertask = "";
     string alterColumn = "";
+
+    string groupResultRelationName = "";
+    string groupRelationName = "";
+    string groupbyColumnName = "";
+    string grouponColumnName = "";
+    string groupoperation = "";
     
     ParsedQuery();
     void clear();
