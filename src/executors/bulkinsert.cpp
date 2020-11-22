@@ -52,7 +52,7 @@ void executeBULKINSERT()
     table->distinctValuesInColumns.assign(table->columnCount, dummy);
     table->distinctValuesPerColumnCount.assign(table->columnCount, 0);
     getline(fin, line);
-
+    int insertingrowscount = 0;
     cout << table->rowCount << endl;
     cout << table->blockCount << endl;
     table->blockCount++;
@@ -73,6 +73,7 @@ void executeBULKINSERT()
         }
         cout << "checking" << endl;
         pageCounter++;
+        insertingrowscount++;
         // table->updateStatistics(row);
         if (pageCounter == table->maxRowsPerBlock)
         {
@@ -86,12 +87,14 @@ void executeBULKINSERT()
     if (pageCounter)
     {
         bufferManager.writePage(table->tableName, table->blockCount-1, rowsInPage, pageCounter);
-        table->blockCount++;
+        // table->blockCount++;
         table->rowsPerBlockCount.emplace_back(pageCounter);
         pageCounter = 0;
     }
     // this->distinctValuesInColumns.clear();
+    table->rowCount = table->rowCount + insertingrowscount;
     cout << "Row Count" << table->rowCount << endl;
+    cout << "bc" << table->blockCount << endl;
 
     return;
 

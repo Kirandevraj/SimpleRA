@@ -48,7 +48,7 @@ void executeALTER()
     vector<int> row;
     vector<vector<int>> rows;
 
-    if(parsedQuery.altertask == "INSERT"){
+    if(parsedQuery.altertask == "ADD"){
 
         // table->columns[table->columnCount] = parsedQuery.alterColumn;
         // table->columnCount++;

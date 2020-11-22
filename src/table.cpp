@@ -227,6 +227,7 @@ void Table::print()
 
     Cursor cursor(this->tableName, 0);
     // cout << "INSIDE PRINT" << this->columnCount << endl;
+    // cout << "BLOCK COUNT" << this->blockCount << endl;
     vector<int> row;
     for (int rowCounter = 0; rowCounter < count; rowCounter++)
     {
@@ -251,6 +252,7 @@ void Table::getNextPage(Cursor *cursor)
 
         if (cursor->pageIndex < this->blockCount - 1)
         {
+            // cout << cursor->pageIndex << " : " << this->blockCount -1 << endl;
             cursor->nextPage(cursor->pageIndex+1);
         }
 }
