@@ -12,8 +12,9 @@ ParsedQuery parsedQuery;
 TableCatalogue tableCatalogue;
 MatrixCatalogue matrixCatalogue;
 BufferManager bufferManager;
+HashIndexCatalogue hashIndexCatalogue;
+BPtreeIndexCatalogue bptreeIndexCatalogue;
 
-HashMapTable hashmaptable;
 DelNode *DelNode::en = NULL;
 
 void doCommand()

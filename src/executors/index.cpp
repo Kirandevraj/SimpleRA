@@ -60,10 +60,14 @@ bool semanticParseINDEX()
 void executeINDEX()
 {
     logger.log("executeINDEX");
-    cout << "HASH IMPLEMENTED" << endl;
-    cout << parsedQuery.varconstraint << endl;
-
+    
     if(parsedQuery.indexingStrategy == HASH){
+        int buckets = parsedQuery.varconstraint;
+        cout << "HASH IMPLEMENTED" << endl;
+        cout << parsedQuery.varconstraint << endl;
+
+        HashMapTable *hashmaptable = new HashMapTable(buckets);
+        hashIndexCatalogue.insertHash(parsedQuery.indexRelationName, hashmaptable);
 
         Table* table = tableCatalogue.getTable(parsedQuery.indexRelationName);
         int pos_index_col;
@@ -76,15 +80,44 @@ void executeINDEX()
             if (table->columns[colCounter] == parsedQuery.indexColumnName)
                 pos_index_col = colCounter;
                 table->index_impl = parsedQuery.indexColumnName;
+                table->index_type = "HASH";
         }
         for (int rowCounter = 0; rowCounter < table->rowCount; rowCounter++)
         {
             row = cursor.getNext();
             // table->writeRow(row, cout);
             // cout << row[pos_index_col] << endl;
-            hashmaptable.Insert(row[pos_index_col],rowCounter);
+            hashmaptable->Insert(row[pos_index_col],rowCounter+1);
         }
         // printRowCount(table->rowCount);
+    }
+    else if(parsedQuery.indexingStrategy == BTREE){
+        cout << "BPTREE IMPLEMENTED" << endl;
+        int fanouts = parsedQuery.varconstraint;
+        BPTree *bptree = new BPTree(fanouts);
+        bptreeIndexCatalogue.insertBPTree(parsedQuery.indexRelationName, bptree);
+        Table* table = tableCatalogue.getTable(parsedQuery.indexRelationName);
+
+        int pos_index_col;
+        Cursor cursor(parsedQuery.indexRelationName, 0);
+        vector<int> row;
+        table->writeRow(table->columns, cout);
+        for (int colCounter = 0; colCounter < table->columnCount; colCounter++)
+        {
+            // cout << table->columns[colCounter] << endl;
+            if (table->columns[colCounter] == parsedQuery.indexColumnName)
+                pos_index_col = colCounter;
+                table->index_impl = parsedQuery.indexColumnName;
+                table->index_type = "BPTree";
+        }
+        for (int rowCounter = 0; rowCounter < table->rowCount; rowCounter++)
+        {
+            row = cursor.getNext();
+            // table->writeRow(row, cout);
+            // cout << row[pos_index_col] << endl;
+            bptree->insert(row[pos_index_col],rowCounter+1);
+        }
+
     }
     return;
 }

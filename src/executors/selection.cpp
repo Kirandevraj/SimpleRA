@@ -116,13 +116,38 @@ void executeSELECTION()
     if (parsedQuery.selectType == COLUMN)
         secondColumnIndex = table.getColumnIndex(parsedQuery.selectionSecondColumnName);
 
-    if(table.index_impl == parsedQuery.selectionFirstColumnName){
+    if(table.index_impl == parsedQuery.selectionFirstColumnName && table.index_type == "HASH"){
+
+        HashMapTable hashmaptable = *hashIndexCatalogue.getHash(parsedQuery.selectionRelationName);
         cout << hashmaptable.SearchKey(parsedQuery.selectionIntLiteral) << endl;
-        if(hashmaptable.SearchKey(parsedQuery.selectionIntLiteral) > 0)
+
+        if(hashmaptable.SearchKey(parsedQuery.selectionIntLiteral) > -1)
         {
             row = cursor.getRowNumber(hashmaptable.SearchKey(parsedQuery.selectionIntLiteral));
         }
         else if(hashmaptable.SearchKey(parsedQuery.selectionIntLiteral) == -1)
+        {
+            cout << "KEY NOT PRESENT OR SECONDARY KEY USED" << endl;
+            return;
+        }
+        resultantTable->writeRow<int>(row);
+        if(resultantTable->blockify())
+            tableCatalogue.insertTable(resultantTable);
+        else{
+            cout<<"Empty Table"<<endl;
+            delete resultantTable;
+        }
+        return;
+    }
+    else if(table.index_impl == parsedQuery.selectionFirstColumnName && table.index_type == "BTREE"){
+        BPTree bptree = *bptreeIndexCatalogue.getBPTree(parsedQuery.selectionRelationName);
+        cout << bptree.search(parsedQuery.selectionIntLiteral) << endl;
+
+        if(bptree.search(parsedQuery.selectionIntLiteral) > -1)
+        {
+            row = cursor.getRowNumber(bptree.search(parsedQuery.selectionIntLiteral));
+        }
+        else if(bptree.search(parsedQuery.selectionIntLiteral) == -1)
         {
             cout << "KEY NOT PRESENT OR SECONDARY KEY USED" << endl;
             return;

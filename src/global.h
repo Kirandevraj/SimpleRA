@@ -8,4 +8,5 @@ extern ParsedQuery parsedQuery;
 extern TableCatalogue tableCatalogue;
 extern MatrixCatalogue matrixCatalogue;
 extern BufferManager bufferManager;
-extern HashMapTable hashmaptable;
+extern HashIndexCatalogue hashIndexCatalogue;
+extern BPtreeIndexCatalogue bptreeIndexCatalogue;

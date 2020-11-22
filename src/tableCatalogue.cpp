@@ -119,3 +119,30 @@ MatrixCatalogue::~MatrixCatalogue(){
         delete table.second;
     }
 }
+
+void HashIndexCatalogue::insertHash(string tableName, HashMapTable* hashmaptable)
+{
+    logger.log("hashCatalogue::~insertTable"); 
+    this->hashindex[tableName] = hashmaptable;
+}
+
+HashMapTable* HashIndexCatalogue::getHash(string tableName)
+{
+    logger.log("HASHCatalogue::getTable"); 
+    HashMapTable *hashmaptable = this->hashindex[tableName];
+    return hashmaptable;
+}
+
+
+void BPtreeIndexCatalogue::insertBPTree(string tableName, BPTree* bptree)
+{
+    logger.log("hashCatalogue::~insertTable"); 
+    this->bptreeindex[tableName] = bptree;
+}
+
+BPTree* BPtreeIndexCatalogue::getBPTree(string tableName)
+{
+    logger.log("BPTreeCatalogue::getTable"); 
+    BPTree *bptree = this->bptreeindex[tableName];
+    return bptree;
+}
